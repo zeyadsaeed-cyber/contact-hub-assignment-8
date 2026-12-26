@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContactHub - Smart Contact Manager</title>
+  <link rel="icon" href="images/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-address-book"></i></div>
+        <div>
+          <h1>Contact<span>Hub</span></h1>
+          <p>Smart Contact Manager</p>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="add-btn" onclick="openAddModal()">
+          <i class="fa-solid fa-plus"></i> Add <span>Contact</span>
+        </button>
+        <button class="nav-icon" title="Notifications"><i class="fa-solid fa-bell"></i></button>
+        <button class="nav-icon" title="Settings"><i class="fa-solid fa-gear"></i></button>
+        <img class="profile" src="images/profile.jpg" alt="profile">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <p>Total</p>
+          <b id="total-count">0</b>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon orange"><i class="fa-solid fa-star"></i></div>
+        <div>
+          <p>Favorites</p>
+          <b id="favorites-count">0</b>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon red"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <p>Emergency</p>
+          <b id="emergency-count">0</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="left">
+        <h2>All Contacts</h2>
+        <p class="subtitle">Manage and organize your <span id="contacts-count">0 contacts</span></p>
+
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search" placeholder="Search by name, phone, or email..." aria-label="Search contacts" oninput="showContacts()">
+        </div>
+
+        <div class="contacts" id="contacts"></div>
+
+        <div class="empty" id="empty">
+          <div class="empty-icon"><i class="fa-solid fa-address-book"></i></div>
+          <h3>No contacts found</h3>
+          <p id="empty-text"></p>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="box">
+          <div class="box-title favorites-title">
+            <div class="box-icon orange"><i class="fa-solid fa-star"></i></div>
+            <div>
+              <h3>Favorites</h3>
+              <p>Quick access to starred contacts</p>
+            </div>
+          </div>
+          <div class="box-list" id="favorites-list"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title emergency-title">
+            <div class="box-icon red"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div>
+              <h3>Emergency</h3>
+              <p>Important contacts for urgent calls</p>
+            </div>
+          </div>
+          <div class="box-list" id="emergency-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="modal" id="modal" onmousedown="closeOutside(event)">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">Add New Contact</h2>
+        <button class="close-btn" title="Close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="form" onsubmit="saveContact(event)" novalidate>
+        <div class="photo">
+          <div class="photo-preview" id="photo-preview"><i class="fa-solid fa-user"></i></div>
+          <label class="photo-btn">
+            <i class="fa-solid fa-camera"></i> Change Photo
+            <input type="file" id="photo" accept="image/*" onchange="choosePhoto()">
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="name">Full Name <span>*</span></label>
+          <input type="text" id="name" placeholder="Enter full name" oninput="checkName()">
+          <p class="error" id="name-error">Name should contain only letters and spaces (2-50 characters)</p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number <span>*</span></label>
+          <input type="tel" id="phone" placeholder="e.g., 01012345678" oninput="checkPhone()">
+          <p class="error" id="phone-error">Please enter a valid Egyptian phone number</p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="name@example.com" oninput="checkEmail()">
+          <p class="error" id="email-error">Please enter a valid email address</p>
+        </div>
+
+        <div class="field">
+          <label for="address">Address</label>
+          <input type="text" id="address" placeholder="Enter address">
+        </div>
+
+        <div class="field">
+          <label for="group">Group</label>
+          <select id="group">
+            <option value="">Select a group</option>
+            <option value="family">Family</option>
+            <option value="friends">Friends</option>
+            <option value="work">Work</option>
+            <option value="school">School</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="2" placeholder="Add notes about this contact"></textarea>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="favorite"> <i class="fa-solid fa-star star-color"></i> Favorite</label>
+          <label><input type="checkbox" id="emergency"> <i class="fa-solid fa-heart-pulse heart-color"></i> Emergency</label>
+        </div>
+
+        <div class="form-buttons">
+          <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="save-btn"><i class="fa-solid fa-check"></i> Save Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="script.js"></script>
+</body>
+</html>
